@@ -1,7 +1,7 @@
 "use server"
 
-import { AuthError, CredentialsSignin } from "next-auth"
 import { signIn, signOut } from "@/lib/auth"
+import { loginErrorMessage } from "@/lib/login-errors"
 
 export async function login(_prev: { error?: string } | undefined, formData: FormData) {
   try {
@@ -11,10 +11,8 @@ export async function login(_prev: { error?: string } | undefined, formData: For
       redirectTo: "/",
     })
   } catch (e) {
-    if (e instanceof CredentialsSignin && e.code === "locked") {
-      return { error: "Too many attempts. Try again in 15 minutes." }
-    }
-    if (e instanceof AuthError) return { error: "Wrong username or password." }
+    const error = loginErrorMessage(e)
+    if (error) return { error }
     throw e // the redirect after a successful sign-in
   }
 }
