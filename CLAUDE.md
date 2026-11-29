@@ -1,0 +1,20 @@
+@AGENTS.md
+
+# Room Temp
+
+Single-user site: an ESP32 posts room temperature, the site logs and graphs it, and emails the owner once per limit crossing. Design: `docs/superpowers/specs/2026-11-30-room-temp-monitor-design.md`. Device contract: `docs/esp32-integration.md`.
+
+## Layout
+
+- `app/api/readings/route.ts` — device endpoint (Bearer `DEVICE_KEY`, `lib/device-auth.ts`); `lib/ingest.ts` — `recordReading` (insert → alert state machine → compare-and-swap on `settings.alert_state` so racing readings send one email) and `getSettings` (creates the single settings row on first use)
+- `lib/alerts.ts` — `nextAlertState`, `RESET_BUFFER` 0.5 (pure; check: `npx tsx scripts/check-alerts.ts`)
+- `lib/readings.ts` — `parseReading` (JSON number in -40…85), `parseLimits`, `RANGES`/`parseRange` (pure; `scripts/check-readings.ts`)
+- `lib/email.ts` — `alertEmail` (pure, `ALERT_TIMEZONE`) and `sendAlertEmail` (Resend via fetch, never throws)
+- `lib/auth.ts` — NextAuth Credentials, one user from env (`AUTH_USERNAME`, `AUTH_PASSWORD_HASH` = `scrypt:<salt>:<key>` from `lib/password.ts`); per-IP lockout in `authorize` (`lib/login-limit.ts`) so direct callback POSTs are limited too; `lib/login-errors.ts` maps errors to form messages
+- `proxy.ts` — Next 16's renamed middleware: everything needs login except `/login`, `/api/auth/*`, `/api/readings`
+- `lib/dashboard.ts` — page queries; the chart is bucket-averaged in SQL (`date_bin`)
+- `app/page.tsx` + `components/*` — the one page; palette tokens (`--hot`, `--cold`, `--ok`) in `app/globals.css`
+- `db/schema.ts`, `drizzle/` (commit migrations), `db/seed.ts` (refuses a non-empty DB)
+- `npm run check` runs every `scripts/check-*.ts`
+
+Add shadcn components with `npx shadcn add <name>`; it writes `import { cn } from "cn"`, so fix that to `@/lib/utils`.
