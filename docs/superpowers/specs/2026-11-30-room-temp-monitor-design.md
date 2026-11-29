@@ -120,7 +120,7 @@ Times show in the browser's local time zone.
 
 ### Environment variables
 
-`DATABASE_URL`, `AUTH_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD_HASH`, `DEVICE_KEY`, `RESEND_API_KEY`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO`, `ALERT_TIMEZONE`. Commit an `.env.example`. The stack versions and `db:*` scripts can be copied from `../crowd`.
+`DATABASE_URL`, `AUTH_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD_HASH`, `DEVICE_KEY`, `RESEND_API_KEY`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO`, `ALERT_TIMEZONE`. Commit an `.env.example` with a comment on every variable: what it's for, where to get it (Neon dashboard, Resend dashboard, `npm run hash-password`, `openssl rand` for secrets), and an example value. The owner will fill it in from this file alone. The stack versions and `db:*` scripts can be copied from `../crowd`.
 
 ## Left to the builder
 
