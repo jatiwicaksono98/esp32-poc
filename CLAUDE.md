@@ -10,7 +10,7 @@ Single-user site: an ESP32 posts room temperature, the site logs and graphs it, 
 - `lib/alerts.ts` — `nextAlertState`, `RESET_BUFFER` 0.5 (pure; check: `npx tsx scripts/check-alerts.ts`)
 - `lib/readings.ts` — `parseReading` (JSON number in -40…85), `parseLimits`, `RANGES`/`parseRange` (pure; `scripts/check-readings.ts`)
 - `lib/email.ts` — `alertEmail` (pure, `ALERT_TIMEZONE`) and `sendAlertEmail` (Resend via fetch, never throws)
-- `lib/auth.ts` — NextAuth Credentials, one user from env (`AUTH_USERNAME`, `AUTH_PASSWORD_HASH` = `scrypt:<salt>:<key>` from `lib/password.ts`); per-IP lockout in `authorize` (`lib/login-limit.ts`) so direct callback POSTs are limited too; `lib/login-errors.ts` maps errors to form messages
+- `lib/auth.ts` — NextAuth Credentials, one user from env (`AUTH_USERNAME`, `AUTH_PASSWORD_HASH` = `scrypt:<salt>:<key>` from `lib/password.ts`); per-IP (IPv6 per /64, `lib/login-limit-key.ts`) lockout in `authorize` (`lib/login-limit.ts`: records the attempt *then* counts, so parallel bursts can't slip past) so direct callback POSTs are limited too; `lib/login-errors.ts` maps errors to form messages
 - `proxy.ts` — Next 16's renamed middleware: everything needs login except `/login`, `/api/auth/*`, `/api/readings`
 - `lib/dashboard.ts` — page queries; the chart is bucket-averaged in SQL (`date_bin`)
 - `app/page.tsx` + `components/*` — the one page; palette tokens (`--hot`, `--cold`, `--ok`) in `app/globals.css`

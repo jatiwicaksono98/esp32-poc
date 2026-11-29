@@ -84,7 +84,8 @@ If an email fails, the reading and the alert are still saved. The dashboard mark
 ## Security notes
 
 - The password is stored only as a scrypt hash. After 5 wrong attempts in 15 minutes, logins from
-  that IP address are blocked for 15 minutes.
+  that IP address (IPv6: that /64 block) are blocked until 15 minutes after the attempts stop.
+  Attempts sent all at once are counted too.
 - The device endpoint checks `DEVICE_KEY` in constant time. Everything else requires login.
 - To change the password, run `npm run hash-password` and replace `AUTH_PASSWORD_HASH` (locally and
   on Vercel, then redeploy).
