@@ -10,12 +10,13 @@ assistant) who has never seen the website's code.
 2. Send it to the website with one HTTPS POST request.
 3. Wait about **60 seconds** and repeat.
 
-That is the whole job. The website does everything else:
+That is the whole job (showing alerts on the device is optional, see below). The website does everything else:
 
 - It stamps the time when each reading arrives, so **the device needs no clock** (no NTP needed).
 - It stores the readings and draws the graph.
 - It compares each reading with the owner's high/low limits and sends the alert email. **The device
-  has no limits and no alert logic.** Limits are changed on the website, never in firmware.
+  needs no limits or alert logic of its own.** Limits are changed on the website, never in
+  firmware; each reply tells the device the current ones.
 
 ## The request
 
@@ -41,13 +42,26 @@ Don't send other fields; they're ignored. Don't send a timestamp.
 
 | Status | Body | Meaning | Device should |
 | --- | --- | --- | --- |
-| `201` | `{"ok":true}` | Saved. | Wait for the next cycle. |
+| `201` | `{"ok":true,"alert":"normal","low":18,"high":30}` | Saved. `alert` is the alert state after this reading (`normal`, `high` or `low`); `low`/`high` are the owner's current limits. | Optionally show the alert on the device. Wait for the next cycle. |
 | `400` | `{"error":"..."}` | The body is wrong (not JSON, not a number, out of range). The message says what. | Log it and **don't retry this reading**. It's a firmware or sensor bug; resending the same body fails again. A reading outside -40…85 usually means the sensor is disconnected (for example, a DS18B20 returns -127 or 85 on error). |
 | `401` | `{"error":"Unauthorized"}` | The key is missing or wrong. | Log it and **don't retry** until the key is fixed. Retrying won't help. |
 | `5xx`, timeout, or no connection | — | The website or the network had a problem. | Drop or keep the reading, then try again on the next cycle. Don't retry in a tight loop; if several cycles fail in a row, back off (for example 1, 2, 5 minutes). |
 
 Use a request timeout of around 10–15 seconds. One reading per minute is plenty; the website doesn't
 care about the exact interval, and gaps (for example after a Wi-Fi drop) are fine.
+
+## Showing alerts on the device (optional)
+
+The `201` reply tells the device the alert state and the current limits, so it can blink an LED or
+show a warning without any logic of its own. The device learns about a change at its next reading
+(up to a minute later). To keep warning while offline, it can apply the website's rule itself
+using the last limits it received:
+
+- above `high` → `high`; below `low` → `low` (a reading equal to a limit is inside)
+- once in `high`, it stays `high` until the temperature is at or below `high − 0.5`; likewise `low`
+  stays until at or above `low + 0.5`
+
+Older firmware that only checks for `201` keeps working: the extra fields are additions.
 
 ## HTTPS
 

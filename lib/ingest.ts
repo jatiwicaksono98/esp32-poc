@@ -15,12 +15,17 @@ export async function getSettings(): Promise<{ lowLimit: number; highLimit: numb
   return row
 }
 
-export async function recordReading(temperature: number): Promise<void> {
+// What the device gets back: the alert state after its reading and the current limits, so it
+// can show the alert and apply the same rule itself when it's offline.
+export type DeviceReply = { alert: AlertState; low: number; high: number }
+
+export async function recordReading(temperature: number): Promise<DeviceReply> {
   await db.insert(readings).values({ temperature })
 
   const s = await getSettings()
   const next = nextAlertState(s.alertState, temperature, { low: s.lowLimit, high: s.highLimit })
-  if (next === s.alertState) return
+  const reply: DeviceReply = { alert: next, low: s.lowLimit, high: s.highLimit }
+  if (next === s.alertState) return reply
 
   // Compare-and-swap on the old state: when two readings race, only one moves the state,
   // so only one sends the email.
@@ -29,7 +34,7 @@ export async function recordReading(temperature: number): Promise<void> {
     .set({ alertState: next })
     .where(and(eq(settings.id, 1), eq(settings.alertState, s.alertState)))
     .returning({ id: settings.id })
-  if (won.length === 0 || next === "normal") return
+  if (won.length === 0 || next === "normal") return reply
 
   const limit = next === "high" ? s.highLimit : s.lowLimit
   const [alert] = await db
@@ -39,4 +44,5 @@ export async function recordReading(temperature: number): Promise<void> {
   if (await sendAlertEmail({ direction: next, temperature, limit, at: alert.createdAt })) {
     await db.update(alerts).set({ emailSent: true }).where(eq(alerts.id, alert.id))
   }
+  return reply
 }
