@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { AlertsList } from "@/components/alerts-list"
 import { AutoRefresh } from "@/components/auto-refresh"
+import { ChirpButton } from "@/components/chirp-button"
 import { CurrentCard } from "@/components/current-card"
 import { LimitsForm } from "@/components/limits-form"
 import { TempChart } from "@/components/temp-chart"
@@ -25,6 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <header className="flex items-center justify-between py-5">
         <p className="font-display text-2xl">Room Temp</p>
         <div className="flex items-center gap-1">
+          <ChirpButton />
           <ThemeToggle />
           <form action={logout}>
             <Button variant="ghost" size="sm" type="submit">

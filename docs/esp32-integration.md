@@ -63,6 +63,26 @@ using the last limits it received:
 
 Older firmware that only checks for `201` keeps working: the extra fields are additions.
 
+## Commands from the website (optional)
+
+The dashboard's **Chirp** button asks the device to play a sound. The website can't reach the
+device (it sits behind the home router), so the device asks for its commands:
+
+```
+POST https://<your-app>.vercel.app/api/commands
+Authorization: Bearer <DEVICE_KEY>
+```
+
+No body. Reply `200 {"commands":["chirp"]}`, or `{"commands":[]}` when there is nothing to do.
+
+- Collecting removes the commands, so each one runs once. Repeated taps between two polls arrive
+  as one `chirp`.
+- Commands not collected within 2 minutes are dropped, so a device that was offline doesn't
+  chirp at a surprise moment later.
+- Poll every few seconds (the firmware uses 5 s); that is the delay between the tap and the sound.
+  On `401`, stop polling (same as readings); on other failures, poll less often until it works.
+- Ignore commands you don't know: new ones may be added later.
+
 ## HTTPS
 
 The website runs on Vercel, which serves HTTPS only. The device needs a TLS-capable HTTP client:

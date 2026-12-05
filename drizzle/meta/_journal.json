@@ -8,6 +8,13 @@
       "when": 1795975418100,
       "tag": "0000_spicy_madame_hydra",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796501906360,
+      "tag": "0001_tiresome_lord_tyger",
+      "breakpoints": true
     }
   ]
 }

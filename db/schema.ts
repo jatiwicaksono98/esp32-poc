@@ -37,3 +37,13 @@ export const loginAttempts = pgTable("login_attempts", {
   ip: text("ip").notNull(),
   attemptedAt: timestamp("attempted_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("login_attempts_ip_at_idx").on(t.ip, t.attemptedAt)])
+
+export const deviceCommandEnum = pgEnum("device_command", ["chirp"])
+
+// What the owner asked the device to do. The device collects them (and that deletes them) when it
+// polls POST /api/commands; lib/commands.ts.
+export const deviceCommands = pgTable("device_commands", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  command: deviceCommandEnum("command").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})

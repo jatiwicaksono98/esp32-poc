@@ -7,11 +7,12 @@ Single-user site: an ESP32 posts room temperature, the site logs and graphs it, 
 ## Layout
 
 - `app/api/readings/route.ts` — device endpoint (Bearer `DEVICE_KEY`, `lib/device-auth.ts`); `lib/ingest.ts` — `recordReading` (insert → alert state machine → compare-and-swap on `settings.alert_state` so racing readings send one email) and `getSettings` (creates the single settings row on first use)
+- `app/api/commands/route.ts` — device collects queued commands (`lib/commands.ts`: one `DELETE … RETURNING`, drops >2 min old and repeats; check: `scripts/check-commands.ts`); the dashboard's Chirp button queues them (`lib/actions/device.ts`)
 - `lib/alerts.ts` — `nextAlertState`, `RESET_BUFFER` 0.5 (pure; check: `npx tsx scripts/check-alerts.ts`)
 - `lib/readings.ts` — `parseReading` (JSON number in -40…85), `parseLimits`, `RANGES`/`parseRange` (pure; `scripts/check-readings.ts`)
 - `lib/email.ts` — `alertEmail` (pure, `ALERT_TIMEZONE`) and `sendAlertEmail` (Resend via fetch, never throws)
 - `lib/auth.ts` — NextAuth Credentials, one user from env (`AUTH_USERNAME`, `AUTH_PASSWORD_HASH` = `scrypt:<salt>:<key>` from `lib/password.ts`); per-IP (IPv6 per /64, `lib/login-limit-key.ts`) lockout in `authorize` (`lib/login-limit.ts`: records the attempt *then* counts, so parallel bursts can't slip past) so direct callback POSTs are limited too; `lib/login-errors.ts` maps errors to form messages
-- `proxy.ts` — Next 16's renamed middleware: everything needs login except `/login`, `/api/auth/*`, `/api/readings`
+- `proxy.ts` — Next 16's renamed middleware: everything needs login except `/login`, `/api/auth/*`, `/api/readings`, `/api/commands`
 - `lib/dashboard.ts` — page queries; the chart is bucket-averaged in SQL (`date_bin`)
 - `app/page.tsx` + `components/*` — the one page; palette tokens (`--hot`, `--cold`, `--ok`) in `app/globals.css`
 - `db/schema.ts`, `drizzle/` (commit migrations), `db/seed.ts` (refuses a non-empty DB)
