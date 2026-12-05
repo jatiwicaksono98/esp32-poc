@@ -75,8 +75,9 @@ Authorization: Bearer <DEVICE_KEY>
 
 No body. Reply `200 {"commands":["chirp"]}`, or `{"commands":[]}` when there is nothing to do.
 
-- Collecting removes the commands, so each one runs once. Repeated taps between two polls arrive
-  as one `chirp`.
+- Collecting removes the commands, so each one runs once. Each tap is one entry: three taps
+  between two polls arrive as `["chirp","chirp","chirp"]`. At most 5 come per poll; extra taps
+  are dropped, so play them all.
 - Commands not collected within 2 minutes are dropped, so a device that was offline doesn't
   chirp at a surprise moment later.
 - Poll every few seconds (the firmware uses 5 s); that is the delay between the tap and the sound.

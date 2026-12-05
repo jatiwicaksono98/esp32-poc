@@ -7,7 +7,7 @@ Single-user site: an ESP32 posts room temperature, the site logs and graphs it, 
 ## Layout
 
 - `app/api/readings/route.ts` — device endpoint (Bearer `DEVICE_KEY`, `lib/device-auth.ts`); `lib/ingest.ts` — `recordReading` (insert → alert state machine → compare-and-swap on `settings.alert_state` so racing readings send one email) and `getSettings` (creates the single settings row on first use)
-- `app/api/commands/route.ts` — device collects queued commands (`lib/commands.ts`: one `DELETE … RETURNING`, drops >2 min old and repeats; check: `scripts/check-commands.ts`); the dashboard's Chirp button queues them (`lib/actions/device.ts`)
+- `app/api/commands/route.ts` — device collects queued commands (`lib/commands.ts`: one `DELETE … RETURNING`, drops >2 min old, at most 5 per poll; check: `scripts/check-commands.ts`); the dashboard's Chirp button queues them (`lib/actions/device.ts`)
 - `lib/alerts.ts` — `nextAlertState`, `RESET_BUFFER` 0.5 (pure; check: `npx tsx scripts/check-alerts.ts`)
 - `lib/readings.ts` — `parseReading` (JSON number in -40…85), `parseLimits`, `RANGES`/`parseRange` (pure; `scripts/check-readings.ts`)
 - `lib/email.ts` — `alertEmail` (pure, `ALERT_TIMEZONE`) and `sendAlertEmail` (Resend via fetch, never throws)

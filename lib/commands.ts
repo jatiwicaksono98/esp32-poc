@@ -7,6 +7,10 @@ export type DeviceCommand = (typeof deviceCommands.command.enumValues)[number]
 // device was offline would be a surprise an hour later.
 export const COMMAND_TTL_MS = 2 * 60 * 1000
 
+// At most this many per poll. The device polls every 5 s and five chirps take about 3 s, so the
+// sounds never pile up behind each other; taps beyond this between two polls are dropped.
+export const MAX_COMMANDS_PER_POLL = 5
+
 export async function queueCommand(command: DeviceCommand) {
   await db.insert(deviceCommands).values({ command })
 }
@@ -18,12 +22,12 @@ export async function takeCommands(now = Date.now()): Promise<DeviceCommand[]> {
   return freshCommands(rows, now)
 }
 
-// Pure: drops stale commands and repeats (ten taps on the button between polls make one chirp),
-// keeping first-asked order.
+// Pure: drops stale commands and keeps the first MAX_COMMANDS_PER_POLL in the order they were asked.
+// Repeats stay: three taps are three chirps.
 export function freshCommands(rows: { command: DeviceCommand; createdAt: Date }[], now: number): DeviceCommand[] {
   const fresh = rows
     .filter((r) => now - r.createdAt.getTime() <= COMMAND_TTL_MS)
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
     .map((r) => r.command)
-  return [...new Set(fresh)]
+  return fresh.slice(0, MAX_COMMANDS_PER_POLL)
 }
