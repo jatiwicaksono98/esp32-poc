@@ -15,6 +15,13 @@
       "when": 1796501906360,
       "tag": "0001_tiresome_lord_tyger",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796588908923,
+      "tag": "0002_cheerful_praxagora",
+      "breakpoints": true
     }
   ]
 }

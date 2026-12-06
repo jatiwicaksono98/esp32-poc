@@ -1,5 +1,6 @@
 import { pgTable, pgEnum, integer, doublePrecision, text, timestamp, boolean, index, check } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
+import { AC_MODES } from "../lib/ac-options"
 
 export const alertStateEnum = pgEnum("alert_state", ["normal", "high", "low"])
 export const alertDirectionEnum = pgEnum("alert_direction", ["high", "low"])
@@ -47,3 +48,23 @@ export const deviceCommands = pgTable("device_commands", {
   command: deviceCommandEnum("command").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 })
+
+export const acModeEnum = pgEnum("ac_mode", AC_MODES)
+
+// Exactly one row (id = 1): the AC setting the owner wants, and which version of it the device has
+// sent to the AC. lib/ac.ts.
+export const acState = pgTable("ac_state", {
+  id: integer("id").primaryKey().default(1),
+  power: boolean("power").notNull().default(false),
+  mode: acModeEnum("mode").notNull().default("cool"),
+  temperature: integer("temperature").notNull().default(22),
+  fan: integer("fan").notNull().default(5), // 0 = auto, 1–5 (5 = max)
+  version: integer("version").notNull().default(0), // +1 on every send from the dashboard
+  appliedVersion: integer("applied_version").notNull().default(0), // the last version the device sent
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  appliedAt: timestamp("applied_at", { withTimezone: true }),
+}, (t) => [
+  check("ac_state_single_row", sql`${t.id} = 1`),
+  check("ac_state_temperature", sql`${t.temperature} between 18 and 32`),
+  check("ac_state_fan", sql`${t.fan} between 0 and 5`),
+])

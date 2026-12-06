@@ -3,9 +3,11 @@ import { LogOut } from "lucide-react"
 import { logout } from "@/lib/actions/auth"
 import { getChart, getLatestReading, getRecentAlerts } from "@/lib/dashboard"
 import { getSettings } from "@/lib/ingest"
+import { getAc } from "@/lib/ac"
 import { parseRange, RANGES } from "@/lib/readings"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { AcPanel } from "@/components/ac-panel"
 import { AlertsList } from "@/components/alerts-list"
 import { AutoRefresh } from "@/components/auto-refresh"
 import { ChirpButton } from "@/components/chirp-button"
@@ -18,7 +20,7 @@ const reveal = "animate-in fade-in slide-in-from-bottom-2 duration-700 ease-out 
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const range = parseRange((await searchParams).range)
-  const [settings, latest, chart, alerts] = await Promise.all([getSettings(), getLatestReading(), getChart(range), getRecentAlerts()])
+  const [settings, latest, chart, alerts, ac] = await Promise.all([getSettings(), getLatestReading(), getChart(range), getRecentAlerts(), getAc()])
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-16 sm:px-8">
@@ -42,7 +44,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <LimitsForm low={settings.lowLimit} high={settings.highLimit} />
       </section>
 
-      <section className={cn("space-y-4 py-10", reveal, "delay-100")}>
+      <section className={cn("border-b py-10", reveal, "delay-100")}>
+        <AcPanel
+          power={ac.power}
+          mode={ac.mode}
+          temperature={ac.temperature}
+          fan={ac.fan}
+          version={ac.version}
+          appliedVersion={ac.appliedVersion}
+          updatedAt={ac.updatedAt.toISOString()}
+          appliedAt={ac.appliedAt?.toISOString() ?? null}
+        />
+      </section>
+
+      <section className={cn("space-y-4 py-10", reveal, "delay-150")}>
         <div className="flex items-baseline justify-between">
           <h2 className="font-display text-3xl">History</h2>
           <nav className="flex gap-1 text-sm" aria-label="Time range">

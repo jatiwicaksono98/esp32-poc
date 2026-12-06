@@ -84,6 +84,37 @@ No body. Reply `200 {"commands":["chirp"]}`, or `{"commands":[]}` when there is 
   On `401`, stop polling (same as readings); on other failures, poll less often until it works.
 - Ignore commands you don't know: new ones may be added later.
 
+### The AC setting
+
+Every reply also carries the AC setting the owner wants:
+
+```
+{"commands":[],"ac":{"version":7,"power":true,"mode":"cool","temp":22,"fan":5}}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `version` | Goes up by one every time the owner presses Turn on / Turn off. `0` means never set. |
+| `power` | `true` on, `false` off |
+| `mode` | `cool`, `dry`, `fan` or `auto` |
+| `temp` | Whole °C, 18–32 |
+| `fan` | `0` = auto, `1`–`5` (`5` = max) |
+
+When `version` is newer than the last one the device sent, the device sends the whole setting to
+the AC over IR (the owner's Daikin uses the DAIKIN216 protocol), saves that version so a reboot
+doesn't resend it, and reports it in the body of its next poll:
+
+```
+POST /api/commands
+Authorization: Bearer <DEVICE_KEY>
+Content-Type: application/json
+
+{"acApplied": 7}
+```
+
+The dashboard shows "sent to the AC" once the reported version catches up, or "waiting for the
+robot" until then. A body is optional; without one nothing is reported.
+
 ## HTTPS
 
 The website runs on Vercel, which serves HTTPS only. The device needs a TLS-capable HTTP client:
